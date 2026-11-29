@@ -31,6 +31,8 @@ This is a {{ site.pmd.release_type }} release.
     switching to Java 23. The rule stays off for Java 23 and later.
 
 ### 🐛️ Fixed Issues
+* apex-security
+    * [#6388](https://github.com/pmd/pmd/issues/6388): \[apex\] ApexSOQLInjection: False negative when using placeholders via String.replace
 * java
     * [#7392](https://github.com/pmd/pmd/issues/7392): \[java\] PMD 7.29.0 fails to resolve a switch pattern variable passed to an anonymous class constructor
 * java-bestpractices
