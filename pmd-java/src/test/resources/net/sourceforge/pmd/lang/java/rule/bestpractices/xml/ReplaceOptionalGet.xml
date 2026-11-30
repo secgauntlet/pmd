@@ -63,8 +63,8 @@ class Foo {
 
     <test-code>
         <description>reports guarded get when allowGuarded is false</description>
-        <expected-problems>1</expected-problems>
         <rule-property name="allowGuarded">false</rule-property>
+        <expected-problems>1</expected-problems>
         <code><![CDATA[
 import java.util.Optional;
 class Foo {
