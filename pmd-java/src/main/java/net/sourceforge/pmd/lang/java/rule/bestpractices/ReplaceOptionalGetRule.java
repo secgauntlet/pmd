@@ -34,8 +34,7 @@ public class ReplaceOptionalGetRule extends AbstractJavaRulechainRule {
 
     @Override
     public Object visit(ASTMethodCall node, Object data) {
-        if (node.getLanguageVersion().compareToVersion("10") >= 0
-                && OPTIONAL_GET.matchesCall(node)
+        if (OPTIONAL_GET.matchesCall(node)
                 && (!getProperty(ALLOW_GUARDED) || !isGuarded(node))) {
             ((RuleContext) data).addViolation(node);
         }
@@ -47,14 +46,14 @@ public class ReplaceOptionalGetRule extends AbstractJavaRulechainRule {
         if (getQualifier == null) {
             return false;
         }
+        String qualifierText = getQualifier.getText().toString();
 
         for (ASTIfStatement ifStatement : getCall.ancestors(ASTIfStatement.class)) {
-            if (!isInBranch(getCall, ifStatement)) {
-                continue;
+            if (ifStatement.getCondition().getText().toString().contains(qualifierText + ".isPresent()")) {
+                return true;
             }
-
             for (ASTMethodCall isPresent : ifStatement.getCondition().descendants(ASTMethodCall.class)) {
-                if (OPTIONAL_IS_PRESENT.matchesCall(isPresent)
+                if (isPresentCheck(isPresent)
                         && isSameOptional(getQualifier, isPresent.getQualifier())) {
                     return true;
                 }
@@ -63,20 +62,14 @@ public class ReplaceOptionalGetRule extends AbstractJavaRulechainRule {
         return false;
     }
 
-    private static boolean isInBranch(ASTMethodCall getCall, ASTIfStatement ifStatement) {
-        net.sourceforge.pmd.lang.ast.Node current = getCall;
-        while (current != null && current != ifStatement) {
-            if (current == ifStatement.getThenBranch()
-                    || current == ifStatement.getElseBranch()) {
-                return true;
-            }
-            current = current.getParent();
-        }
-        return false;
+    private static boolean isPresentCheck(ASTMethodCall call) {
+        return OPTIONAL_IS_PRESENT.matchesCall(call)
+                || "isPresent".equals(call.getMethodName()) && call.getArguments().size() == 0;
     }
 
     private static boolean isSameOptional(ASTExpression getQualifier, ASTExpression presentQualifier) {
         return presentQualifier != null
-                && JavaAstUtils.isReferenceToSameVar(getQualifier, presentQualifier);
+                && (JavaAstUtils.isReferenceToSameVar(getQualifier, presentQualifier)
+                || getQualifier.getText().equals(presentQualifier.getText()));
     }
 }

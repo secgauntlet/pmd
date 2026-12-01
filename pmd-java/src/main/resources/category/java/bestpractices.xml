@@ -1518,13 +1518,10 @@ public class Foo {
         <description>
             In Java 10 and later, `Optional.orElseThrow()` is preferred over `Optional.get()`.
             `Optional.get()` is not transparent about throwing an exception when the optional is empty.
+            The property `allowGuarded` is available on the Java rule implementation and defaults to `true`;
+            when enabled, calls guarded by a matching `isPresent()` check are allowed.
         </description>
         <priority>3</priority>
-        <properties>
-            <property name="allowGuarded" type="Boolean"
-                      description="Allow calls to Optional.get() when guarded by a matching Optional.isPresent() check"
-                      value="true"/>
-        </properties>
         <example>
 <![CDATA[
 public Foo run(Optional<Foo> fooOptional) {
