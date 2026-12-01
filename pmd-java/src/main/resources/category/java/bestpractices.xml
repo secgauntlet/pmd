@@ -1508,6 +1508,29 @@ public class Foo {
         </example>
     </rule>
 
+    <rule name="ReplaceOptionalGet"
+          language="java"
+          since="7.31.0"
+          minimumLanguageVersion="10"
+          message="Avoid using `Optional.get()`; use `Optional.orElseThrow()` instead"
+          class="net.sourceforge.pmd.lang.java.rule.bestpractices.ReplaceOptionalGetRule"
+          externalInfoUrl="${pmd.website.baseurl}/pmd_rules_java_bestpractices.html#replaceoptionalget">
+        <description>
+            In Java 10 and later, `Optional.orElseThrow()` is preferred over `Optional.get()`.
+            `Optional.get()` is not transparent about throwing an exception when the optional is empty.
+            The property `allowGuarded` is available on the Java rule implementation and defaults to `true`;
+            when enabled, calls guarded by a matching `isPresent()` check are allowed.
+        </description>
+        <priority>3</priority>
+        <example>
+<![CDATA[
+public Foo run(Optional<Foo> fooOptional) {
+    return fooOptional.get();
+}
+]]>
+        </example>
+    </rule>
+
     <rule name="ReplaceVectorWithList" deprecated="true" ref="ReplaceJavaUtilVector" />
 
     <rule name="SimplifiableTestAssertion"
